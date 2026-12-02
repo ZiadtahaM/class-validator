@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>class-validator</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>class-validator</h1>
+<p class="desc">Decorator-based property validation for classes.</p>
+<div class="forknote">This is a fork of <a href="https://github.com/typestack/class-validator">typestack/class-validator</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>class-validator</h1>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/typestack/class-validator/workflows/CI/badge.svg"><img src="https://github.com/typestack/class-validator/workflows/CI/badge.svg" alt="Build Status" style="max-width: 100%;"></a><br>
+<a href="https://codecov.io/gh/typestack/class-validator" rel="nofollow"><img src="https://camo.githubusercontent.com/a59d792bf13168f2d544297cc15b5d1c350cb56d83b6084bc7ddb28365224c54/68747470733a2f2f636f6465636f762e696f2f67682f74797065737461636b2f636c6173732d76616c696461746f722f6272616e63682f646576656c6f702f67726170682f62616467652e737667" alt="codecov" data-canonical-src="https://codecov.io/gh/typestack/class-validator/branch/develop/graph/badge.svg" style="max-width: 100%;"></a><br>
+<a href="https://badge.fury.io/js/class-validator" rel="nofollow"><img src="https://camo.githubusercontent.com/9b76dff263b993fb3b6afd285ea57868cb69435eebc0161274b070af45b738b9/68747470733a2f2f62616467652e667572792e696f2f6a732f636c6173732d76616c696461746f722e737667" alt="npm version" data-canonical-src="https://badge.fury.io/js/class-validator.svg" style="max-width: 100%;"></a><br>
+<a href="https://packagephobia.now.sh/result?p=class-validator" rel="nofollow"><img src="https://camo.githubusercontent.com/b815dedf60638107940d808af563a6c81f528b5d37330b6e7c48fd6148e738ce/68747470733a2f2f7061636b61676570686f6269612e6e6f772e73682f62616467653f703d636c6173732d76616c696461746f72" alt="install size" data-canonical-src="https://packagephobia.now.sh/badge?p=class-validator" style="max-width: 100%;"></a></p>
+<p>Allows use of decorator and non-decorator based validation.<br>
+Internally uses <a href="https://github.com/chriso/validator.js">validator.js</a> to perform validation.<br>
+Class-validator works on both browser and node.js platforms.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#class-validator">class-validator</a>
+<ul>
+<li><a href="#table-of-contents">Table of Contents</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#usage">Usage</a>
+<ul>
+<li><a href="#passing-options">Passing options</a></li>
+</ul>
+</li>
+<li><a href="#validation-errors">Validation errors</a></li>
+<li><a href="#validation-messages">Validation messages</a></li>
+<li><a href="#validating-arrays">Validating arrays</a></li>
+<li><a href="#validating-sets">Validating sets</a></li>
+<li><a href="#validating-maps">Validating maps</a></li>
+<li><a href="#validating-nested-objects">Validating nested objects</a></li>
+<li><a href="#validating-promises">Validating promises</a></li>
+<li><a href="#inheriting-validation-decorators">Inheriting Validation decorators</a></li>
+<li><a href="#conditional-validation">Conditional validation</a></li>
+<li><a href="#whitelisting">Whitelisting</a></li>
+<li><a href="#passing-context-to-decorators">Passing context to decorators</a></li>
+<li><a href="#skipping-missing-properties">Skipping missing properties</a></li>
+<li><a href="#validation-groups">Validation groups</a></li>
+<li><a href="#custom-validation-classes">Custom validation classes</a></li>
+<li><a href="#custom-validation-decorators">Custom validation decorators</a></li>
+<li><a href="#using-service-container">Using service container</a></li>
+<li><a href="#synchronous-validation">Synchronous validation</a></li>
+<li><a href="#manual-validation">Manual validation</a></li>
+<li><a href="#validation-decorators">Validation decorators</a></li>
+<li><a href="#defining-validation-schema-without-decorators">Defining validation schema without decorators</a></li>
+<li><a href="#validating-plain-objects">Validating plain objects</a></li>
+<li><a href="#samples">Samples</a></li>
+<li><a href="#extensions">Extensions</a></li>
+<li><a href="#release-notes">Release notes</a></li>
+<li><a href="#contributing">Contributing</a></li>
+</ul>
+</li>
+</ul>
+<h2>Installation</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm install class-validator --save</pre></div>
+<blockquote>
+<p>Note: Please use at least npm@6 when using class-validator. From npm@6 the dependency tree is flattened, which is required by <code class="notranslate">class-validator</code> to function properly.</p>
+</blockquote>
+<h2>Usage</h2>
+<p>Create your class and put some validation decorators on the properties you want to validate:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span>
+  <span class="pl-s1">validate</span><span class="pl-kos">,</span>
+  <span class="pl-s1">validateOrReject</span><span class="pl-kos">,</span>
+  <span class="pl-v">Contains</span><span class="pl-kos">,</span>
+  <span class="pl-v">IsInt</span><span class="pl-kos">,</span>
+  <span class="pl-v">Length</span><span class="pl-kos">,</span>
+  <span class="pl-v">IsEmail</span><span class="pl-kos">,</span>
+  <span class="pl-v">IsFQDN</span><span class="pl-kos">,</span>
+  <span class="pl-v">IsDate</span><span class="pl-kos">,</span>
+  <span class="pl-v">Min</span><span class="pl-kos">,</span>
+  <span class="pl-v">Max</span><span class="pl-kos">,</span>
+<span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">Length</span><span class="pl-kos">(</span><span class="pl-c1">10</span><span class="pl-kos">,</span> <span class="pl-c1">20</span><span class="pl-kos">)</span>
+  <span class="pl-c1">title</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">Contains</span><span class="pl-kos">(</span><span class="pl-s">'hello'</span><span class="pl-kos">)</span>
+  <span class="pl-c1">text</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">IsInt</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  @<span class="pl-v">Min</span><span class="pl-kos">(</span><span class="pl-c1">0</span><span class="pl-kos">)</span>
+  @<span class="pl-v">Max</span><span class="pl-kos">(</span><span class="pl-c1">10</span><span class="pl-kos">)</span>
+  <span class="pl-c1">rating</span>: <span class="pl-smi">number</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">IsEmail</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">email</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">IsFQDN</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">site</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">IsDate</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">createDate</span>: <span class="pl-smi">Date</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span>
+
+<span class="pl-k">let</span> <span class="pl-s1">post</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">Post</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-s1">post</span><span class="pl-kos">.</span><span class="pl-c1">title</span> <span class="pl-c1">=</span> <span class="pl-s">'Hello'</span><span class="pl-kos">;</span> <span class="pl-c">// should not pass</span>
+<span class="pl-s1">post</span><span class="pl-kos">.</span><span class="pl-c1">text</span> <span class="pl-c1">=</span> <span class="pl-s">'this is a great post about hell world'</span><span class="pl-kos">;</span> <span class="pl-c">// should not pass</span>
+<span class="pl-s1">post</span><span class="pl-kos">.</span><span class="pl-c1">rating</span> <span class="pl-c1">=</span> <span class="pl-c1">11</span><span class="pl-kos">;</span> <span class="pl-c">// should not pass</span>
+<span class="pl-s1">post</span><span class="pl-kos">.</span><span class="pl-c1">email</span> <span class="pl-c1">=</span> <span class="pl-s">'google.com'</span><span class="pl-kos">;</span> <span class="pl-c">// should not pass</span>
+<span class="pl-s1">post</span><span class="pl-kos">.</span><span class="pl-c1">site</span> <span class="pl-c1">=</span> <span class="pl-s">'googlecom'</span><span class="pl-kos">;</span> <span class="pl-c">// should not pass</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">post</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-s1">errors</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+  <span class="pl-c">// errors is an array of validation errors</span>
+  <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-s1">errors</span><span class="pl-kos">.</span><span class="pl-c1">length</span> <span class="pl-c1">&gt;</span> <span class="pl-c1">0</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-smi">console</span><span class="pl-kos">.</span><span class="pl-en">log</span><span class="pl-kos">(</span><span class="pl-s">'validation failed. errors: '</span><span class="pl-kos">,</span> <span class="pl-s1">errors</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span> <span class="pl-k">else</span> <span class="pl-kos">{</span>
+    <span class="pl-smi">console</span><span class="pl-kos">.</span><span class="pl-en">log</span><span class="pl-kos">(</span><span class="pl-s">'validation succeed'</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-en">validateOrReject</span><span class="pl-kos">(</span><span class="pl-s1">post</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">catch</span><span class="pl-kos">(</span><span class="pl-s1">errors</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+  <span class="pl-smi">console</span><span class="pl-kos">.</span><span class="pl-en">log</span><span class="pl-kos">(</span><span class="pl-s">'Promise rejected (validation failed). Errors: '</span><span class="pl-kos">,</span> <span class="pl-s1">errors</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-c">// or</span>
+<span class="pl-k">async</span> <span class="pl-k">function</span> <span class="pl-en">validateOrRejectExample</span><span class="pl-kos">(</span><span class="pl-s1">input</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+  <span class="pl-k">try</span> <span class="pl-kos">{</span>
+    <span class="pl-k">await</span> <span class="pl-en">validateOrReject</span><span class="pl-kos">(</span><span class="pl-s1">input</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span> <span class="pl-k">catch</span> <span class="pl-kos">(</span><span class="pl-s1">errors</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-smi">console</span><span class="pl-kos">.</span><span class="pl-en">log</span><span class="pl-kos">(</span><span class="pl-s">'Caught promise rejection (validation failed). Errors: '</span><span class="pl-kos">,</span> <span class="pl-s1">errors</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span>
+<span class="pl-kos">}</span></pre></div>
+<h3>Passing options</h3>
+<p>The <code class="notranslate">validate</code> function optionally expects a <code class="notranslate">ValidatorOptions</code> object as a second parameter:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">export</span> <span class="pl-k">interface</span> <span class="pl-smi">ValidatorOptions</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">skipMissingProperties</span>?: <span class="pl-smi">boolean</span><span class="pl-kos">;</span>
+  <span class="pl-c1">whitelist</span>?: <span class="pl-smi">boolean</span><span class="pl-kos">;</span>
+  <span class="pl-c1">forbidNonWhitelisted</span>?: <span class="pl-smi">boolean</span><span class="pl-kos">;</span>
+  <span class="pl-c1">groups</span>?: <span class="pl-smi">string</span><span class="pl-kos">[</span><span class="pl-kos">]</span><span class="pl-kos">;</span>
+  <span class="pl-c1">dismissDefaultMessages</span>?: <span class="pl-smi">boolean</span><span class="pl-kos">;</span>
+  <span class="pl-c1">validationError</span>?: <span class="pl-kos">{</span>
+    <span class="pl-c1">target</span>?: <span class="pl-smi">boolean</span><span class="pl-kos">;</span>
+    <span class="pl-c1">value</span>?: <span class="pl-smi">boolean</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span><span class="pl-kos">;</span>
+
+  <span class="pl-c1">forbidUnknownValues</span>?: <span class="pl-smi">boolean</span><span class="pl-kos">;</span>
+  <span class="pl-c1">stopAtFirstError</span>?: <span class="pl-smi">boolean</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<blockquote>
+<p><strong>IMPORTANT</strong><br>
+The <code class="notranslate">forbidUnknownValues</code> value is set to <code class="notranslate">true</code> by default and <strong>it is highly advised to keep the default</strong>.<br>
+Setting it to <code class="notranslate">false</code> will result unknown objects passing the validation!</p>
+</blockquote>
+<h2>Validation errors</h2>
+<p>The <code class="notranslate">validate</code> method returns an array of <code class="notranslate">ValidationError</code> objects. Each <code class="notranslate">ValidationError</code> is:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-kos">{</span>
+    target: <span class="pl-v">Object</span><span class="pl-kos">;</span> <span class="pl-c">// Object that was validated.</span>
+    property: <span class="pl-s1">string</span><span class="pl-kos">;</span> <span class="pl-c">// Object's property that haven't pass validation.</span>
+    value: <span class="pl-s1">any</span><span class="pl-kos">;</span> <span class="pl-c">// Value that haven't pass a validation.</span>
+    constraints?: <span class="pl-kos">{</span> <span class="pl-c">// Constraints that failed validation with error messages.</span>
+        <span class="pl-kos">[</span><span class="pl-k">type</span>: <span class="pl-s1">string</span><span class="pl-kos">]</span>: <span class="pl-s1">string</span><span class="pl-kos">;</span>
+    <span class="pl-kos">}</span><span class="pl-kos">;</span>
+    children?: <span class="pl-v">ValidationError</span><span class="pl-kos">[</span><span class="pl-s1"></span><span class="pl-kos">]</span><span class="pl-kos">;</span> <span class="pl-c">// Contains all nested validation errors of the property</span>
+<span class="pl-kos">}</span></pre></div>
+<p>In our case, when we validated a Post object, we have such an array of <code class="notranslate">ValidationError</code> objects:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-kos">[</span><span class="pl-kos">{</span>
+    <span class="pl-c1">target</span>: <span class="pl-c">/* post object */</span><span class="pl-s1"></span><span class="pl-kos">,</span>
+    <span class="pl-c1">property</span>: <span class="pl-s">"title"</span><span class="pl-kos">,</span>
+    <span class="pl-c1">value</span>: <span class="pl-s">"Hello"</span><span class="pl-kos">,</span>
+    <span class="pl-c1">constraints</span>: <span class="pl-kos">{</span>
+        <span class="pl-c1">length</span>: <span class="pl-s">"$property must be longer than or equal to 10 characters"</span>
+    <span class="pl-kos">}</span>
+<span class="pl-kos">}</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">target</span>: <span class="pl-c">/* post object */</span><span class="pl-s1"></span><span class="pl-kos">,</span>
+    <span class="pl-c1">property</span>: <span class="pl-s">"text"</span><span class="pl-kos">,</span>
+    <span class="pl-c1">value</span>: <span class="pl-s">"this is a great post about hell world"</span><span class="pl-kos">,</span>
+    <span class="pl-c1">constraints</span>: <span class="pl-kos">{</span>
+        <span class="pl-c1">contains</span>: <span class="pl-s">"text must contain a hello string"</span>
+    <span class="pl-kos">}</span>
+<span class="pl-kos">}</span><span class="pl-kos">,</span>
+<span class="pl-c">// and other errors</span>
+<span class="pl-kos">]</span></pre></div>
+<p>If you don't want a <code class="notranslate">target</code> to be exposed in validation errors, there is a special option when you use validator:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-s1">validator</span><span class="pl-kos">.</span><span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">post</span><span class="pl-kos">,</span> <span class="pl-kos">{</span> <span class="pl-c1">validationError</span>: <span class="pl-kos">{</span> <span class="pl-c1">target</span>: <span class="pl-c1">false</span> <span class="pl-kos">}</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<p>This is especially useful when you send errors back over http, and you most probably don't want to expose<br>
+the whole target object.</p>
+<h2>Validation messages</h2>
+<p>You can specify validation message in the decorator options and that message will be returned in the <code class="notranslate">ValidationError</code><br>
+returned by the <code class="notranslate">validate</code> method (in the case that validation for this field fails).</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">MinLength</span><span class="pl-kos">,</span> <span class="pl-v">MaxLength</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">MinLength</span><span class="pl-kos">(</span><span class="pl-c1">10</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'Title is too short'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  @<span class="pl-v">MaxLength</span><span class="pl-kos">(</span><span class="pl-c1">50</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'Title is too long'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">title</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>There are few special tokens you can use in your messages:</p>
+<ul>
+<li><code class="notranslate">$value</code> - the value that is being validated</li>
+<li><code class="notranslate">$property</code> - name of the object's property being validated</li>
+<li><code class="notranslate">$target</code> - name of the object's class being validated</li>
+<li><code class="notranslate">$constraint1</code>, <code class="notranslate">$constraint2</code>, ... <code class="notranslate">$constraintN</code> - constraints defined by specific validation type</li>
+</ul>
+<p>Example of usage:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">MinLength</span><span class="pl-kos">,</span> <span class="pl-v">MaxLength</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">MinLength</span><span class="pl-kos">(</span><span class="pl-c1">10</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c">// here, $constraint1 will be replaced with "10", and $value with actual supplied value</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'Title is too short. Minimal length is $constraint1 characters, but actual is $value'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  @<span class="pl-v">MaxLength</span><span class="pl-kos">(</span><span class="pl-c1">50</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c">// here, $constraint1 will be replaced with "50", and $value with actual supplied value</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'Title is too long. Maximal length is $constraint1 characters, but actual is $value'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">title</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>Also you can provide a function, that returns a message. This allows you to create more granular messages:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">MinLength</span><span class="pl-kos">,</span> <span class="pl-v">MaxLength</span><span class="pl-kos">,</span> <span class="pl-v">ValidationArguments</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">MinLength</span><span class="pl-kos">(</span><span class="pl-c1">10</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-en">message</span>: <span class="pl-kos">(</span><span class="pl-s1">args</span>: <span class="pl-smi">ValidationArguments</span><span class="pl-kos">)</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+      <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-s1">args</span><span class="pl-kos">.</span><span class="pl-c1">value</span><span class="pl-kos">.</span><span class="pl-c1">length</span> <span class="pl-c1">===</span> <span class="pl-c1">1</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+        <span class="pl-k">return</span> <span class="pl-s">'Too short, minimum length is 1 character'</span><span class="pl-kos">;</span>
+      <span class="pl-kos">}</span> <span class="pl-k">else</span> <span class="pl-kos">{</span>
+        <span class="pl-k">return</span> <span class="pl-s">'Too short, minimum length is '</span> <span class="pl-c1">+</span> <span class="pl-s1">args</span><span class="pl-kos">.</span><span class="pl-c1">constraints</span><span class="pl-kos">[</span><span class="pl-c1">0</span><span class="pl-kos">]</span> <span class="pl-c1">+</span> <span class="pl-s">' characters'</span><span class="pl-kos">;</span>
+      <span class="pl-kos">}</span>
+    <span class="pl-kos">}</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">title</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>Message function accepts <code class="notranslate">ValidationArguments</code> which contains the following information:</p>
+<ul>
+<li><code class="notranslate">value</code> - the value that is being validated</li>
+<li><code class="notranslate">constraints</code> - array of constraints defined by specific validation type</li>
+<li><code class="notranslate">targetName</code> - name of the object's class being validated</li>
+<li><code class="notranslate">object</code> - object that is being validated</li>
+<li><code class="notranslate">property</code> - name of the object's property being validated</li>
+</ul>
+<h2>Validating arrays</h2>
+<p>If your field is an array and you want to perform validation of each item in the array you must specify a<br>
+special <code class="notranslate">each: true</code> decorator option:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">MinLength</span><span class="pl-kos">,</span> <span class="pl-v">MaxLength</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">MaxLength</span><span class="pl-kos">(</span><span class="pl-c1">20</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">each</span>: <span class="pl-c1">true</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">tags</span>: <span class="pl-smi">string</span><span class="pl-kos">[</span><span class="pl-kos">]</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>This will validate each item in <code class="notranslate">post.tags</code> array.</p>
+<h2>Validating sets</h2>
+<p>If your field is a set and you want to perform validation of each item in the set you must specify a<br>
+special <code class="notranslate">each: true</code> decorator option:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">MinLength</span><span class="pl-kos">,</span> <span class="pl-v">MaxLength</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">MaxLength</span><span class="pl-kos">(</span><span class="pl-c1">20</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">each</span>: <span class="pl-c1">true</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">tags</span>: <span class="pl-smi">Set</span><span class="pl-c1">&lt;</span><span class="pl-smi">string</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>This will validate each item in <code class="notranslate">post.tags</code> set.</p>
+<h2>Validating maps</h2>
+<p>If your field is a map and you want to perform validation of each item in the map you must specify a<br>
+special <code class="notranslate">each: true</code> decorator option:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">MinLength</span><span class="pl-kos">,</span> <span class="pl-v">MaxLength</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">MaxLength</span><span class="pl-kos">(</span><span class="pl-c1">20</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">each</span>: <span class="pl-c1">true</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">tags</span>: <span class="pl-smi">Map</span><span class="pl-c1">&lt;</span><span class="pl-smi">string</span><span class="pl-kos">,</span> <span class="pl-smi">string</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>This will validate each item in <code class="notranslate">post.tags</code> map.</p>
+<h2>Validating nested objects</h2>
+<p>If your object contains nested objects and you want the validator to perform their validation too, then you need to<br>
+use the <code class="notranslate">@ValidateNested()</code> decorator:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">ValidateNested</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">ValidateNested</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">user</span>: <span class="pl-smi">User</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>Please note that nested object <em>must</em> be an instance of a class, otherwise <code class="notranslate">@ValidateNested</code> won't know what class is target of validation. Check also <a href="#validating-plain-objects">Validating plain objects</a>.</p>
+<p>It also works with multi-dimensional array, like :</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">ValidateNested</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Plan2D</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">ValidateNested</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">matrix</span>: <span class="pl-smi">Point</span><span class="pl-kos">[</span><span class="pl-kos">]</span><span class="pl-kos">[</span><span class="pl-kos">]</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<h2>Validating promises</h2>
+<p>If your object contains property with <code class="notranslate">Promise</code>-returned value that should be validated, then you need to use the <code class="notranslate">@ValidatePromise()</code> decorator:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">ValidatePromise</span><span class="pl-kos">,</span> <span class="pl-v">Min</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">Min</span><span class="pl-kos">(</span><span class="pl-c1">0</span><span class="pl-kos">)</span>
+  @<span class="pl-v">ValidatePromise</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">userId</span>: <span class="pl-smi">Promise</span><span class="pl-c1">&lt;</span><span class="pl-smi">number</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>It also works great with <code class="notranslate">@ValidateNested</code> decorator:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">ValidateNested</span><span class="pl-kos">,</span> <span class="pl-v">ValidatePromise</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">ValidateNested</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  @<span class="pl-v">ValidatePromise</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">user</span>: <span class="pl-smi">Promise</span><span class="pl-c1">&lt;</span><span class="pl-smi">User</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<h2>Inheriting Validation decorators</h2>
+<p>When you define a subclass which extends from another one, the subclass will automatically inherit the parent's decorators. If a property is redefined in the descendant, class decorators will be applied on it from both its own class and the base class.</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">validate</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">class</span> <span class="pl-smi">BaseContent</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">IsEmail</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">email</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">IsString</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">password</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span>
+
+<span class="pl-k">class</span> <span class="pl-smi">User</span> <span class="pl-k">extends</span> <span class="pl-v">BaseContent</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">MinLength</span><span class="pl-kos">(</span><span class="pl-c1">10</span><span class="pl-kos">)</span>
+  @<span class="pl-v">MaxLength</span><span class="pl-kos">(</span><span class="pl-c1">20</span><span class="pl-kos">)</span>
+  <span class="pl-c1">name</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">Contains</span><span class="pl-kos">(</span><span class="pl-s">'hello'</span><span class="pl-kos">)</span>
+  <span class="pl-c1">welcome</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">MinLength</span><span class="pl-kos">(</span><span class="pl-c1">20</span><span class="pl-kos">)</span>
+  <span class="pl-c1">password</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span>
+
+<span class="pl-k">let</span> <span class="pl-s1">user</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">User</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-s1">user</span><span class="pl-kos">.</span><span class="pl-c1">email</span> <span class="pl-c1">=</span> <span class="pl-s">'invalid email'</span><span class="pl-kos">;</span> <span class="pl-c">// inherited property</span>
+<span class="pl-s1">user</span><span class="pl-kos">.</span><span class="pl-c1">password</span> <span class="pl-c1">=</span> <span class="pl-s">'too short'</span><span class="pl-kos">;</span> <span class="pl-c">// password wil be validated not only against IsString, but against MinLength as well</span>
+<span class="pl-s1">user</span><span class="pl-kos">.</span><span class="pl-c1">name</span> <span class="pl-c1">=</span> <span class="pl-s">'not valid'</span><span class="pl-kos">;</span>
+<span class="pl-s1">user</span><span class="pl-kos">.</span><span class="pl-c1">welcome</span> <span class="pl-c1">=</span> <span class="pl-s">'helo'</span><span class="pl-kos">;</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">user</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-s1">errors</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+  <span class="pl-c">// ...</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// it will return errors for email, password, name and welcome properties</span></pre></div>
+<h2>Conditional validation</h2>
+<p>The conditional validation decorator (<code class="notranslate">@ValidateIf</code>) can be used to ignore the validators on a property when the provided condition function returns false. The condition function takes the object being validated and must return a <code class="notranslate">boolean</code>.</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">ValidateIf</span><span class="pl-kos">,</span> <span class="pl-v">IsNotEmpty</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">otherProperty</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">ValidateIf</span><span class="pl-kos">(</span><span class="pl-s1">o</span> <span class="pl-c1">=&gt;</span> <span class="pl-s1">o</span><span class="pl-kos">.</span><span class="pl-c1">otherProperty</span> <span class="pl-c1">===</span> <span class="pl-s">'value'</span><span class="pl-kos">)</span>
+  @<span class="pl-v">IsNotEmpty</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+  <span class="pl-c1">example</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>In the example above, the validation rules applied to <code class="notranslate">example</code> won't be run unless the object's <code class="notranslate">otherProperty</code> is <code class="notranslate">"value"</code>.</p>
+<p>Note that when the condition is false all validation decorators are ignored, including <code class="notranslate">isDefined</code>.</p>
+<h2>Whitelisting</h2>
+<p>Even if your object is an instance of a validation class it can contain additional properties that are not defined.<br>
+If you do not want to have such properties on your object, pass special flag to <code class="notranslate">validate</code> method:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">validate</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+<span class="pl-c">// ...</span>
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">post</span><span class="pl-kos">,</span> <span class="pl-kos">{</span> <span class="pl-c1">whitelist</span>: <span class="pl-c1">true</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<p>This will strip all properties that don't have any decorators. If no other decorator is suitable for your property,<br>
+you can use <a class="user-mention notranslate" data-hovercard-type="user" data-hovercard-url="/users/Allow/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/Allow">@Allow</a> decorator:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span><span class="pl-s1">validate</span><span class="pl-kos">,</span> <span class="pl-v">Allow</span><span class="pl-kos">,</span> <span class="pl-v">Min</span><span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">"class-validator"</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+
+    @<span class="pl-v">Allow</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+    <span class="pl-c1">title</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+    @<span class="pl-v">Min</span><span class="pl-kos">(</span><span class="pl-c1">0</span><span class="pl-kos">)</span>
+    <span class="pl-c1">views</span>: <span class="pl-smi">number</span><span class="pl-kos">;</span>
+
+    <span class="pl-c1">nonWhitelistedProperty</span>: <span class="pl-smi">number</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span>
+
+<span class="pl-k">let</span> <span class="pl-s1">post</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">Post</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-s1">post</span><span class="pl-kos">.</span><span class="pl-c1">title</span> <span class="pl-c1">=</span> <span class="pl-s">'Hello world!'</span><span class="pl-kos">;</span>
+<span class="pl-s1">post</span><span class="pl-kos">.</span><span class="pl-c1">views</span> <span class="pl-c1">=</span> <span class="pl-c1">420</span><span class="pl-kos">;</span>
+
+<span class="pl-s1">post</span><span class="pl-kos">.</span><span class="pl-c1">nonWhitelistedProperty</span> <span class="pl-c1">=</span> <span class="pl-c1">69</span><span class="pl-kos">;</span>
+<span class="pl-kos">(</span><span class="pl-s1">post</span> <span class="pl-k">as</span> <span class="pl-smi">any</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-c1">anotherNonWhitelistedProperty</span> <span class="pl-c1">=</span> <span class="pl-s">"something"</span><span class="pl-kos">;</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">post</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-s1">errors</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+  <span class="pl-c">// post.nonWhitelistedProperty is not defined</span>
+  <span class="pl-c">// (post as any).anotherNonWhitelistedProperty is not defined</span>
+  ...
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<p>If you would rather to have an error thrown when any non-whitelisted properties are present, pass another flag to<br>
+<code class="notranslate">validate</code> method:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">validate</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+<span class="pl-c">// ...</span>
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">post</span><span class="pl-kos">,</span> <span class="pl-kos">{</span> <span class="pl-c1">whitelist</span>: <span class="pl-c1">true</span><span class="pl-kos">,</span> <span class="pl-c1">forbidNonWhitelisted</span>: <span class="pl-c1">true</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<h2>Passing context to decorators</h2>
+<p>It's possible to pass a custom object to decorators which will be accessible on the <code class="notranslate">ValidationError</code> instance of the property if validation failed.</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">validate</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">class</span> <span class="pl-smi">MyClass</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">MinLength</span><span class="pl-kos">(</span><span class="pl-c1">32</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'EIC code must be at least 32 characters'</span><span class="pl-kos">,</span>
+    <span class="pl-c1">context</span>: <span class="pl-kos">{</span>
+      <span class="pl-c1">errorCode</span>: <span class="pl-c1">1003</span><span class="pl-kos">,</span>
+      <span class="pl-c1">developerNote</span>: <span class="pl-s">'The validated string must contain 32 or more characters.'</span><span class="pl-kos">,</span>
+    <span class="pl-kos">}</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">eicCode</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span>
+
+<span class="pl-k">const</span> <span class="pl-s1">model</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">MyClass</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">model</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-s1">errors</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+  <span class="pl-c">//errors[0].contexts['minLength'].errorCode === 1003</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<h2>Skipping missing properties</h2>
+<p>Sometimes you may want to skip validation of the properties that do not exist in the validating object. This is<br>
+usually desirable when you want to update some parts of the object, and want to validate only updated parts,<br>
+but skip everything else, e.g. skip missing properties.<br>
+In such situations you will need to pass a special flag to <code class="notranslate">validate</code> method:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">validate</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+<span class="pl-c">// ...</span>
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">post</span><span class="pl-kos">,</span> <span class="pl-kos">{</span> <span class="pl-c1">skipMissingProperties</span>: <span class="pl-c1">true</span> <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<p>When skipping missing properties, sometimes you want not to skip all missing properties, some of them maybe required<br>
+for you, even if skipMissingProperties is set to true. For such cases you should use <code class="notranslate">@IsDefined()</code> decorator.<br>
+<code class="notranslate">@IsDefined()</code> is the only decorator that ignores <code class="notranslate">skipMissingProperties</code> option.</p>
+<h2>Validation groups</h2>
+<p>In different situations you may want to use different validation schemas of the same object.<br>
+In such cases you can use validation groups.</p>
+<blockquote>
+<p><strong>IMPORTANT</strong><br>
+Calling a validation with a group combination that would not result in a validation (eg: non existent group name)<br>
+will result in a unknown value error. When validating with groups the provided group combination should match at least one decorator.</p>
+</blockquote>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">validate</span><span class="pl-kos">,</span> <span class="pl-v">Min</span><span class="pl-kos">,</span> <span class="pl-v">Length</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">User</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">Min</span><span class="pl-kos">(</span><span class="pl-c1">12</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">groups</span>: <span class="pl-kos">[</span><span class="pl-s">'registration'</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">age</span>: <span class="pl-smi">number</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">Length</span><span class="pl-kos">(</span><span class="pl-c1">2</span><span class="pl-kos">,</span> <span class="pl-c1">20</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">groups</span>: <span class="pl-kos">[</span><span class="pl-s">'registration'</span><span class="pl-kos">,</span> <span class="pl-s">'admin'</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">name</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span>
+
+<span class="pl-k">let</span> <span class="pl-s1">user</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">User</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-s1">user</span><span class="pl-kos">.</span><span class="pl-c1">age</span> <span class="pl-c1">=</span> <span class="pl-c1">10</span><span class="pl-kos">;</span>
+<span class="pl-s1">user</span><span class="pl-kos">.</span><span class="pl-c1">name</span> <span class="pl-c1">=</span> <span class="pl-s">'Alex'</span><span class="pl-kos">;</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">user</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">groups</span>: <span class="pl-kos">[</span><span class="pl-s">'registration'</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this will not pass validation</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">user</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">groups</span>: <span class="pl-kos">[</span><span class="pl-s">'admin'</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this will pass validation</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">user</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">groups</span>: <span class="pl-kos">[</span><span class="pl-s">'registration'</span><span class="pl-kos">,</span> <span class="pl-s">'admin'</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this will not pass validation</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">user</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">groups</span>: <span class="pl-c1">undefined</span><span class="pl-kos">,</span> <span class="pl-c">// the default</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this will not pass validation since all properties get validated regardless of their groups</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">user</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">groups</span>: <span class="pl-kos">[</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this will not pass validation, (equivalent to 'groups: undefined', see above)</span></pre></div>
+<p>There is also a special flag <code class="notranslate">always: true</code> in validation options that you can use. This flag says that this validation<br>
+must be applied always no matter which group is used.</p>
+<h2>Validation option validateIf</h2>
+<p>If you want an individual validation decorator to apply conditionally, you can use the option <code class="notranslate">validateIf</code> available to all validators.<br>
+This allows more granular control than the <code class="notranslate">@ValidateIf</code> decorator which toggles all validators on the property, but keep in mind that<br>
+with great power comes great responsibility: Take care not to create unnecessarily complex validation logic.</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">class</span> <span class="pl-smi">MyClass</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">Min</span><span class="pl-kos">(</span><span class="pl-c1">5</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'min'</span><span class="pl-kos">,</span>
+    <span class="pl-en">validateIf</span>: <span class="pl-kos">(</span><span class="pl-s1">obj</span>: <span class="pl-smi">MyClass</span><span class="pl-kos">,</span> <span class="pl-s1">value</span><span class="pl-kos">)</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+      <span class="pl-k">return</span> <span class="pl-c1">!</span><span class="pl-s1">obj</span><span class="pl-kos">.</span><span class="pl-c1">someOtherProperty</span> <span class="pl-c1">||</span> <span class="pl-s1">obj</span><span class="pl-kos">.</span><span class="pl-c1">someOtherProperty</span> <span class="pl-c1">===</span> <span class="pl-s">'min'</span><span class="pl-kos">;</span>
+    <span class="pl-kos">}</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  @<span class="pl-v">Max</span><span class="pl-kos">(</span><span class="pl-c1">3</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'max'</span><span class="pl-kos">,</span>
+    <span class="pl-en">validateIf</span>: <span class="pl-kos">(</span><span class="pl-s1">o</span>: <span class="pl-smi">MyClass</span><span class="pl-kos">)</span> <span class="pl-c1">=&gt;</span> <span class="pl-c1">!</span><span class="pl-s1">o</span><span class="pl-kos">.</span><span class="pl-c1">someOtherProperty</span> <span class="pl-c1">||</span> <span class="pl-s1">o</span><span class="pl-kos">.</span><span class="pl-c1">someOtherProperty</span> <span class="pl-c1">===</span> <span class="pl-s">'max'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">someProperty</span>: <span class="pl-smi">number</span><span class="pl-kos">;</span>
+
+  <span class="pl-c1">someOtherProperty</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span>
+
+<span class="pl-k">const</span> <span class="pl-s1">model</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">MyClass</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-s1">model</span><span class="pl-kos">.</span><span class="pl-c1">someProperty</span> <span class="pl-c1">=</span> <span class="pl-c1">4</span><span class="pl-kos">;</span>
+<span class="pl-s1">model</span><span class="pl-kos">.</span><span class="pl-c1">someOtherProperty</span> <span class="pl-c1">=</span> <span class="pl-s">'min'</span><span class="pl-kos">;</span>
+<span class="pl-s1">validator</span><span class="pl-kos">.</span><span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">model</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this only validate min</span>
+
+<span class="pl-k">const</span> <span class="pl-s1">model</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">MyClass</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-s1">model</span><span class="pl-kos">.</span><span class="pl-c1">someProperty</span> <span class="pl-c1">=</span> <span class="pl-c1">4</span><span class="pl-kos">;</span>
+<span class="pl-s1">model</span><span class="pl-kos">.</span><span class="pl-c1">someOtherProperty</span> <span class="pl-c1">=</span> <span class="pl-s">'max'</span><span class="pl-kos">;</span>
+<span class="pl-s1">validator</span><span class="pl-kos">.</span><span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">model</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this only validate max</span>
+
+<span class="pl-k">const</span> <span class="pl-s1">model</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">MyClass</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-s1">model</span><span class="pl-kos">.</span><span class="pl-c1">someProperty</span> <span class="pl-c1">=</span> <span class="pl-c1">4</span><span class="pl-kos">;</span>
+<span class="pl-s1">model</span><span class="pl-kos">.</span><span class="pl-c1">someOtherProperty</span> <span class="pl-c1">=</span> <span class="pl-s">''</span><span class="pl-kos">;</span>
+<span class="pl-s1">validator</span><span class="pl-kos">.</span><span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">model</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this validate both</span>
+
+<span class="pl-k">const</span> <span class="pl-s1">model</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-v">MyClass</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-s1">model</span><span class="pl-kos">.</span><span class="pl-c1">someProperty</span> <span class="pl-c1">=</span> <span class="pl-c1">4</span><span class="pl-kos">;</span>
+<span class="pl-s1">model</span><span class="pl-kos">.</span><span class="pl-c1">someOtherProperty</span> <span class="pl-c1">=</span> <span class="pl-s">'other'</span><span class="pl-kos">;</span>
+<span class="pl-s1">validator</span><span class="pl-kos">.</span><span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">model</span><span class="pl-kos">)</span><span class="pl-kos">;</span> <span class="pl-c">// this validate none</span></pre></div>
+<h2>Custom validation classes</h2>
+<p>If you have custom validation logic you can create a <em>Constraint class</em>:</p>
+<ol>
+<li>
+<p>First create a file, lets say <code class="notranslate">CustomTextLength.ts</code>, and define a new class:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">ValidatorConstraint</span><span class="pl-kos">,</span> <span class="pl-v">ValidatorConstraintInterface</span><span class="pl-kos">,</span> <span class="pl-v">ValidationArguments</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+@<span class="pl-v">ValidatorConstraint</span><span class="pl-kos">(</span><span class="pl-kos">{</span> <span class="pl-c1">name</span>: <span class="pl-s">'customText'</span><span class="pl-kos">,</span> <span class="pl-c1">async</span>: <span class="pl-c1">false</span> <span class="pl-kos">}</span><span class="pl-kos">)</span>
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">CustomTextLength</span> <span class="pl-k">implements</span> <span class="pl-smi">ValidatorConstraintInterface</span> <span class="pl-kos">{</span>
+  <span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">text</span>: <span class="pl-smi">string</span><span class="pl-kos">,</span> <span class="pl-s1">args</span>: <span class="pl-smi">ValidationArguments</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-k">return</span> <span class="pl-s1">text</span><span class="pl-kos">.</span><span class="pl-c1">length</span> <span class="pl-c1">&gt;</span> <span class="pl-c1">1</span> <span class="pl-c1">&amp;&amp;</span> <span class="pl-s1">text</span><span class="pl-kos">.</span><span class="pl-c1">length</span> <span class="pl-c1">&lt;</span> <span class="pl-c1">10</span><span class="pl-kos">;</span> <span class="pl-c">// for async validations you must return a Promise&lt;boolean&gt; here</span>
+  <span class="pl-kos">}</span>
+
+  <span class="pl-en">defaultMessage</span><span class="pl-kos">(</span><span class="pl-s1">args</span>: <span class="pl-smi">ValidationArguments</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-c">// here you can provide default error message if validation failed</span>
+    <span class="pl-k">return</span> <span class="pl-s">'Text ($value) is too short or too long!'</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span>
+<span class="pl-kos">}</span></pre></div>
+<p>We marked our class with <code class="notranslate">@ValidatorConstraint</code> decorator.<br>
+You can also supply a validation constraint name - this name will be used as "error type" in ValidationError.<br>
+If you will not supply a constraint name - it will be auto-generated.</p>
+<p>Our class must implement <code class="notranslate">ValidatorConstraintInterface</code> interface and its <code class="notranslate">validate</code> method,<br>
+which defines validation logic. If validation succeeds, method returns true, otherwise false.<br>
+Custom validator can be asynchronous, if you want to perform validation after some asynchronous<br>
+operations, simply return a promise with boolean inside in <code class="notranslate">validate</code> method.</p>
+<p>Also we defined optional method <code class="notranslate">defaultMessage</code> which defines a default error message,<br>
+in the case that the decorator's implementation doesn't set an error message.</p>
+</li>
+<li>
+<p>Then you can use your new validation constraint in your class:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">Validate</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+<span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">CustomTextLength</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'./CustomTextLength'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">Validate</span><span class="pl-kos">(</span><span class="pl-v">CustomTextLength</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'Title is too short or long!'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">title</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>Here we set our newly created <code class="notranslate">CustomTextLength</code> validation constraint for <code class="notranslate">Post.title</code>.</p>
+</li>
+<li>
+<p>And use validator as usual:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">validate</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">post</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-s1">errors</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+  <span class="pl-c">// ...</span>
+<span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+</li>
+</ol>
+<p>You can also pass constraints to your validator, like this:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">Validate</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+<span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">CustomTextLength</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'./CustomTextLength'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">Validate</span><span class="pl-kos">(</span><span class="pl-v">CustomTextLength</span><span class="pl-kos">,</span> <span class="pl-kos">[</span><span class="pl-c1">3</span><span class="pl-kos">,</span> <span class="pl-c1">20</span><span class="pl-kos">]</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'Wrong post title'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">title</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>And use them from <code class="notranslate">validationArguments</code> object:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">ValidationArguments</span><span class="pl-kos">,</span> <span class="pl-v">ValidatorConstraint</span><span class="pl-kos">,</span> <span class="pl-v">ValidatorConstraintInterface</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+@<span class="pl-v">ValidatorConstraint</span><span class="pl-kos">(</span><span class="pl-kos">)</span>
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">CustomTextLength</span> <span class="pl-k">implements</span> <span class="pl-smi">ValidatorConstraintInterface</span> <span class="pl-kos">{</span>
+  <span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">text</span>: <span class="pl-smi">string</span><span class="pl-kos">,</span> <span class="pl-s1">validationArguments</span>: <span class="pl-smi">ValidationArguments</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-k">return</span> <span class="pl-s1">text</span><span class="pl-kos">.</span><span class="pl-c1">length</span> <span class="pl-c1">&gt;</span> <span class="pl-s1">validationArguments</span><span class="pl-kos">.</span><span class="pl-c1">constraints</span><span class="pl-kos">[</span><span class="pl-c1">0</span><span class="pl-kos">]</span> <span class="pl-c1">&amp;&amp;</span> <span class="pl-s1">text</span><span class="pl-kos">.</span><span class="pl-c1">length</span> <span class="pl-c1">&lt;</span> <span class="pl-s1">validationArguments</span><span class="pl-kos">.</span><span class="pl-c1">constraints</span><span class="pl-kos">[</span><span class="pl-c1">1</span><span class="pl-kos">]</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span>
+<span class="pl-kos">}</span></pre></div>
+<h2>Custom validation decorators</h2>
+<p>You can also create a custom decorator. It's the most elegant way of using custom validations.<br>
+Lets create a decorator called <code class="notranslate">@IsLongerThan</code>:</p>
+<ol>
+<li>
+<p>Create a decorator itself:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">registerDecorator</span><span class="pl-kos">,</span> <span class="pl-v">ValidationOptions</span><span class="pl-kos">,</span> <span class="pl-v">ValidationArguments</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">function</span> <span class="pl-v">IsLongerThan</span><span class="pl-kos">(</span><span class="pl-s1">property</span>: <span class="pl-smi">string</span><span class="pl-kos">,</span> <span class="pl-s1">validationOptions</span>?: <span class="pl-smi">ValidationOptions</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+  <span class="pl-k">return</span> <span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-s1">object</span>: <span class="pl-smi">Object</span><span class="pl-kos">,</span> <span class="pl-s1">propertyName</span>: <span class="pl-smi">string</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-en">registerDecorator</span><span class="pl-kos">(</span><span class="pl-kos">{</span>
+      <span class="pl-c1">name</span>: <span class="pl-s">'isLongerThan'</span><span class="pl-kos">,</span>
+      <span class="pl-c1">target</span>: <span class="pl-s1">object</span><span class="pl-kos">.</span><span class="pl-c1">constructor</span><span class="pl-kos">,</span>
+      <span class="pl-c1">propertyName</span>: <span class="pl-s1">propertyName</span><span class="pl-kos">,</span>
+      <span class="pl-c1">constraints</span>: <span class="pl-kos">[</span><span class="pl-s1">property</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
+      <span class="pl-c1">options</span>: <span class="pl-s1">validationOptions</span><span class="pl-kos">,</span>
+      <span class="pl-c1">validator</span>: <span class="pl-kos">{</span>
+        <span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">value</span>: <span class="pl-smi">any</span><span class="pl-kos">,</span> <span class="pl-s1">args</span>: <span class="pl-smi">ValidationArguments</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+          <span class="pl-k">const</span> <span class="pl-kos">[</span><span class="pl-s1">relatedPropertyName</span><span class="pl-kos">]</span> <span class="pl-c1">=</span> <span class="pl-s1">args</span><span class="pl-kos">.</span><span class="pl-c1">constraints</span><span class="pl-kos">;</span>
+          <span class="pl-k">const</span> <span class="pl-s1">relatedValue</span> <span class="pl-c1">=</span> <span class="pl-kos">(</span><span class="pl-s1">args</span><span class="pl-kos">.</span><span class="pl-c1">object</span> <span class="pl-k">as</span> <span class="pl-smi">any</span><span class="pl-kos">)</span><span class="pl-kos">[</span><span class="pl-s1">relatedPropertyName</span><span class="pl-kos">]</span><span class="pl-kos">;</span>
+          <span class="pl-k">return</span> <span class="pl-k">typeof</span> <span class="pl-s1">value</span> <span class="pl-c1">===</span> <span class="pl-s">'string'</span> <span class="pl-c1">&amp;&amp;</span> <span class="pl-k">typeof</span> <span class="pl-s1">relatedValue</span> <span class="pl-c1">===</span> <span class="pl-s">'string'</span> <span class="pl-c1">&amp;&amp;</span> <span class="pl-s1">value</span><span class="pl-kos">.</span><span class="pl-c1">length</span> <span class="pl-c1">&gt;</span> <span class="pl-s1">relatedValue</span><span class="pl-kos">.</span><span class="pl-c1">length</span><span class="pl-kos">;</span> <span class="pl-c">// you can return a Promise&lt;boolean&gt; here as well, if you want to make async validation</span>
+        <span class="pl-kos">}</span><span class="pl-kos">,</span>
+      <span class="pl-kos">}</span><span class="pl-kos">,</span>
+    <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+</li>
+<li>
+<p>Put it to use:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">IsLongerThan</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'./IsLongerThan'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">Post</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">title</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+
+  @<span class="pl-v">IsLongerThan</span><span class="pl-kos">(</span><span class="pl-s">'title'</span><span class="pl-kos">,</span> <span class="pl-kos">{</span>
+    <span class="pl-c">/* you can also use additional validation options, like "groups" in your custom validation decorators. "each" is not supported */</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'Text must be longer than the title'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">text</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+</li>
+</ol>
+<p>In your custom decorators you can also use <code class="notranslate">ValidationConstraint</code>.<br>
+Lets create another custom validation decorator called <code class="notranslate">IsUserAlreadyExist</code>:</p>
+<ol>
+<li>
+<p>Create a ValidationConstraint and decorator:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span>
+  <span class="pl-s1">registerDecorator</span><span class="pl-kos">,</span>
+  <span class="pl-v">ValidationOptions</span><span class="pl-kos">,</span>
+  <span class="pl-v">ValidatorConstraint</span><span class="pl-kos">,</span>
+  <span class="pl-v">ValidatorConstraintInterface</span><span class="pl-kos">,</span>
+  <span class="pl-v">ValidationArguments</span><span class="pl-kos">,</span>
+<span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+@<span class="pl-v">ValidatorConstraint</span><span class="pl-kos">(</span><span class="pl-kos">{</span> <span class="pl-c1">async</span>: <span class="pl-c1">true</span> <span class="pl-kos">}</span><span class="pl-kos">)</span>
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">IsUserAlreadyExistConstraint</span> <span class="pl-k">implements</span> <span class="pl-smi">ValidatorConstraintInterface</span> <span class="pl-kos">{</span>
+  <span class="pl-en">validate</span><span class="pl-kos">(</span><span class="pl-s1">userName</span>: <span class="pl-smi">any</span><span class="pl-kos">,</span> <span class="pl-s1">args</span>: <span class="pl-smi">ValidationArguments</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-k">return</span> <span class="pl-v">UserRepository</span><span class="pl-kos">.</span><span class="pl-en">findOneByName</span><span class="pl-kos">(</span><span class="pl-s1">userName</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">then</span><span class="pl-kos">(</span><span class="pl-s1">user</span> <span class="pl-c1">=&gt;</span> <span class="pl-kos">{</span>
+      <span class="pl-k">if</span> <span class="pl-kos">(</span><span class="pl-s1">user</span><span class="pl-kos">)</span> <span class="pl-k">return</span> <span class="pl-c1">false</span><span class="pl-kos">;</span>
+      <span class="pl-k">return</span> <span class="pl-c1">true</span><span class="pl-kos">;</span>
+    <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span>
+<span class="pl-kos">}</span>
+
+<span class="pl-k">export</span> <span class="pl-k">function</span> <span class="pl-v">IsUserAlreadyExist</span><span class="pl-kos">(</span><span class="pl-s1">validationOptions</span>?: <span class="pl-smi">ValidationOptions</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+  <span class="pl-k">return</span> <span class="pl-k">function</span> <span class="pl-kos">(</span><span class="pl-s1">object</span>: <span class="pl-smi">Object</span><span class="pl-kos">,</span> <span class="pl-s1">propertyName</span>: <span class="pl-smi">string</span><span class="pl-kos">)</span> <span class="pl-kos">{</span>
+    <span class="pl-en">registerDecorator</span><span class="pl-kos">(</span><span class="pl-kos">{</span>
+      <span class="pl-c1">target</span>: <span class="pl-s1">object</span><span class="pl-kos">.</span><span class="pl-c1">constructor</span><span class="pl-kos">,</span>
+      <span class="pl-c1">propertyName</span>: <span class="pl-s1">propertyName</span><span class="pl-kos">,</span>
+      <span class="pl-c1">options</span>: <span class="pl-s1">validationOptions</span><span class="pl-kos">,</span>
+      <span class="pl-c1">constraints</span>: <span class="pl-kos">[</span><span class="pl-kos">]</span><span class="pl-kos">,</span>
+      <span class="pl-c1">validator</span>: <span class="pl-v">IsUserAlreadyExistConstraint</span><span class="pl-kos">,</span>
+    <span class="pl-kos">}</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+  <span class="pl-kos">}</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p>note that we marked our constraint that it will by async by adding <code class="notranslate">{ async: true }</code> in validation options.</p>
+</li>
+<li>
+<p>And put it to use:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">IsUserAlreadyExist</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'./IsUserAlreadyExist'</span><span class="pl-kos">;</span>
+
+<span class="pl-k">export</span> <span class="pl-k">class</span> <span class="pl-smi">User</span> <span class="pl-kos">{</span>
+  @<span class="pl-v">IsUserAlreadyExist</span><span class="pl-kos">(</span><span class="pl-kos">{</span>
+    <span class="pl-c1">message</span>: <span class="pl-s">'User $value already exists. Choose another name.'</span><span class="pl-kos">,</span>
+  <span class="pl-kos">}</span><span class="pl-kos">)</span>
+  <span class="pl-c1">name</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+</li>
+</ol>
+<h2>Using service container</h2>
+<p>Validator supports service container in the case if want to inject dependencies into your custom validator constraint<br>
+classes. Here is example how to integrate it with <a href="https://github.com/pleerock/typedi">typedi</a>:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">Container</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'typedi'</span><span class="pl-kos">;</span>
+<span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">useContainer</span><span class="pl-kos">,</span> <span class="pl-v">Validator</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-c">// do this somewhere in the global application level:</span>
+<span class="pl-en">useContainer</span><span class="pl-kos">(</span><span class="pl-v">Container</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">let</span> <span class="pl-s1">validator</span> <span class="pl-c1">=</span> <span class="pl-v">Container</span><span class="pl-kos">.</span><span class="pl-en">get</span><span class="pl-kos">(</span><span class="pl-v">Validator</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-c">// now everywhere you can inject Validator class which will go from the container</span>
+<span class="pl-c">// also you can inject classes using constructor injection into your custom ValidatorConstraint-s</span></pre></div>
+<h2>Synchronous validation</h2>
+<p>If you want to perform a simple non async validation you can use <code class="notranslate">validateSync</code> method instead of regular <code class="notranslate">validate</code><br>
+method. It has the same arguments as <code class="notranslate">validate</code> method. But note, this method <strong>ignores</strong> all async validations<br>
+you have.</p>
+<h2>Manual validation</h2>
+<p>There are several method exist in the Validator that allows to perform non-decorator based validation:</p>
+<div class="highlight highlight-source-ts"><pre class="notranslate"><span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">isEmpty</span><span class="pl-kos">,</span> <span class="pl-s1">isBoolean</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">'class-validator'</span><span class="pl-kos">;</span>
+
+<span class="pl-en">isEmpty</span><span class="pl-kos">(</span><span class="pl-s1">value</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-en">isBoolean</span><span class="pl-kos">(</span><span class="pl-s1">value</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<h2>Validation decorators</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Decorator</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Common validation decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsDefined(value: any)</code></td>
+<td>Checks if value is defined (!== undefined, !== null). This is the only decorator that ignores skipMissingProperties option.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsOptional()</code></td>
+<td>Checks if given value is empty (=== null, === undefined) and if so, ignores all the validators on the property.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@Equals(comparison: any)</code></td>
+<td>Checks if value equals ("===") comparison.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@NotEquals(comparison: any)</code></td>
+<td>Checks if value not equal ("!==") comparison.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsEmpty()</code></td>
+<td>Checks if given value is empty (=== '', === null, === undefined).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsNotEmpty()</code></td>
+<td>Checks if given value is not empty (!== '', !== null, !== undefined).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsIn(values: any[])</code></td>
+<td>Checks if value is in an array of allowed values.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsNotIn(values: any[])</code></td>
+<td>Checks if value is not in an array of disallowed values.</td>
+</tr>
+<tr>
+<td><strong>Type validation decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsBoolean()</code></td>
+<td>Checks if a value is a boolean.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsDate()</code></td>
+<td>Checks if the value is a date.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsString()</code></td>
+<td>Checks if the value is a string.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsNumber(options: IsNumberOptions)</code></td>
+<td>Checks if the value is a number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsInt()</code></td>
+<td>Checks if the value is an integer number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsArray()</code></td>
+<td>Checks if the value is an array</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsEnum(entity: object)</code></td>
+<td>Checks if the value is a valid enum</td>
+</tr>
+<tr>
+<td><strong>Number validation decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsDivisibleBy(num: number)</code></td>
+<td>Checks if the value is a number that's divisible by another.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsPositive()</code></td>
+<td>Checks if the value is a positive number greater than zero.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsNegative()</code></td>
+<td>Checks if the value is a negative number smaller than zero.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@Min(min: number)</code></td>
+<td>Checks if the given number is greater than or equal to given number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@Max(max: number)</code></td>
+<td>Checks if the given number is less than or equal to given number.</td>
+</tr>
+<tr>
+<td><strong>Date validation decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@MinDate(date: Date | (() =&gt; Date))</code></td>
+<td>Checks if the value is a date that's after the specified date.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@MaxDate(date: Date | (() =&gt; Date))</code></td>
+<td>Checks if the value is a date that's before the specified date.</td>
+</tr>
+<tr>
+<td><strong>String-type validation decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsBooleanString()</code></td>
+<td>Checks if a string is a boolean (e.g. is "true" or "false" or "1", "0").</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsDateString()</code></td>
+<td>Alias for <code class="notranslate">@IsISO8601()</code>.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsNumberString(options?: IsNumericOptions)</code></td>
+<td>Checks if a string is a number.</td>
+</tr>
+<tr>
+<td><strong>String validation decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@Contains(seed: string)</code></td>
+<td>Checks if the string contains the seed.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@NotContains(seed: string)</code></td>
+<td>Checks if the string not contains the seed.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsAlpha()</code></td>
+<td>Checks if the string contains only letters (a-zA-Z).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsAlphanumeric()</code></td>
+<td>Checks if the string contains only letters and numbers.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsDecimal(options?: IsDecimalOptions)</code></td>
+<td>Checks if the string is a valid decimal value. Default IsDecimalOptions are <code class="notranslate">force_decimal=False</code>, <code class="notranslate">decimal_digits: '1,'</code>, <code class="notranslate">locale: 'en-US'</code></td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsAscii()</code></td>
+<td>Checks if the string contains ASCII chars only.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsBase32()</code></td>
+<td>Checks if a string is base32 encoded.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsBase58()</code></td>
+<td>Checks if a string is base58 encoded.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsBase64(options?: IsBase64Options)</code></td>
+<td>Checks if a string is base64 encoded.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsIBAN()</code></td>
+<td>Checks if a string is a IBAN (International Bank Account Number).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsBIC()</code></td>
+<td>Checks if a string is a BIC (Bank Identification Code) or SWIFT code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsByteLength(min: number, max?: number)</code></td>
+<td>Checks if the string's length (in bytes) falls in a range.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsCreditCard()</code></td>
+<td>Checks if the string is a credit card.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsCurrency(options?: IsCurrencyOptions)</code></td>
+<td>Checks if the string is a valid currency amount.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISO4217CurrencyCode()</code></td>
+<td>Checks if the string is an ISO 4217 currency code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsEthereumAddress()</code></td>
+<td>Checks if the string is an Ethereum address using basic regex. Does not validate address checksums.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsBtcAddress()</code></td>
+<td>Checks if the string is a valid BTC address.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsDataURI()</code></td>
+<td>Checks if the string is a data uri format.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsEmail(options?: IsEmailOptions)</code></td>
+<td>Checks if the string is an email.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsFQDN(options?: IsFQDNOptions)</code></td>
+<td>Checks if the string is a fully qualified domain name (e.g. domain.com).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsFullWidth()</code></td>
+<td>Checks if the string contains any full-width chars.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsHalfWidth()</code></td>
+<td>Checks if the string contains any half-width chars.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsVariableWidth()</code></td>
+<td>Checks if the string contains a mixture of full and half-width chars.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsHexColor()</code></td>
+<td>Checks if the string is a hexadecimal color.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsHSL()</code></td>
+<td>Checks if the string is an HSL color based on <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value" rel="nofollow">CSS Colors Level 4 specification</a>.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsRgbColor(options?: IsRgbOptions)</code></td>
+<td>Checks if the string is a rgb or rgba color.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsIdentityCard(locale?: string)</code></td>
+<td>Checks if the string is a valid identity card code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsPassportNumber(countryCode?: string)</code></td>
+<td>Checks if the string is a valid passport number relative to a specific country code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsPostalCode(locale?: string)</code></td>
+<td>Checks if the string is a postal code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsHexadecimal()</code></td>
+<td>Checks if the string is a hexadecimal number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsOctal()</code></td>
+<td>Checks if the string is a octal number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsMACAddress(options?: IsMACAddressOptions)</code></td>
+<td>Checks if the string is a MAC Address.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsIP(version?: "4"|"6")</code></td>
+<td>Checks if the string is an IP (version 4 or 6).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsPort()</code></td>
+<td>Checks if the string is a valid port number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISBN(version?: "10"|"13")</code></td>
+<td>Checks if the string is an ISBN (version 10 or 13).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsEAN()</code></td>
+<td>Checks if the string is an if the string is an EAN (European Article Number).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISIN()</code></td>
+<td>Checks if the string is an ISIN (stock/security identifier).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISO8601(options?: IsISO8601Options)</code></td>
+<td>Checks if the string is a valid ISO 8601 date format. Use the option strict = true for additional checks for a valid date.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsJSON()</code></td>
+<td>Checks if the string is valid JSON.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsJWT()</code></td>
+<td>Checks if the string is valid JWT.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsObject()</code></td>
+<td>Checks if the object is valid Object (null, functions, arrays will return false).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsNotEmptyObject()</code></td>
+<td>Checks if the object is not empty.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsLowercase()</code></td>
+<td>Checks if the string is lowercase.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsLatLong()</code></td>
+<td>Checks if the string is a valid latitude-longitude coordinate in the format lat, long.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsLatitude()</code></td>
+<td>Checks if the string or number is a valid latitude coordinate.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsLongitude()</code></td>
+<td>Checks if the string or number is a valid longitude coordinate.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsMobilePhone(locale: string)</code></td>
+<td>Checks if the string is a mobile phone number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISO6391()</code></td>
+<td>Checks if the string is a valid ISO 639-1 officially assigned language code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISO31661Alpha2()</code></td>
+<td>Checks if the string is a valid ISO 3166-1 alpha-2 officially assigned country code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISO31661Alpha3()</code></td>
+<td>Checks if the string is a valid ISO 3166-1 alpha-3 officially assigned country code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISO31661Numeric()</code></td>
+<td>Checks if the string is a valid ISO 3166-1 numeric officially assigned country code.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsLocale()</code></td>
+<td>Checks if the string is a locale.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsPhoneNumber(region: string)</code></td>
+<td>Checks if the string is a valid phone number using libphonenumber-js.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsMongoId()</code></td>
+<td>Checks if the string is a valid hex-encoded representation of a MongoDB ObjectId.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsMultibyte()</code></td>
+<td>Checks if the string contains one or more multibyte chars.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsNumberString(options?: IsNumericOptions)</code></td>
+<td>Checks if the string is numeric.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsSurrogatePair()</code></td>
+<td>Checks if the string contains any surrogate pairs chars.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsTaxId()</code></td>
+<td>Checks if the string is a valid tax ID. Default locale is <code class="notranslate">en-US</code>.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsUrl(options?: IsURLOptions)</code></td>
+<td>Checks if the string is a URL.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsMagnetURI()</code></td>
+<td>Checks if the string is a <a href="https://en.wikipedia.org/wiki/Magnet_URI_scheme" rel="nofollow">magnet uri format</a>.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsUUID(version?: UUIDVersion)</code></td>
+<td>Checks if the string is a UUID (version 1-8, nil, max, loose, all). Also accepts array of versions.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsFirebasePushId()</code></td>
+<td>Checks if the string is a <a href="https://firebase.googleblog.com/2015/02/the-2120-ways-to-ensure-unique_68.html" rel="nofollow">Firebase Push ID</a></td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsUppercase()</code></td>
+<td>Checks if the string is uppercase.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@Length(min: number, max?: number)</code></td>
+<td>Checks if the string's length falls in a range.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@MinLength(min: number)</code></td>
+<td>Checks if the string's length is not less than given number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@MaxLength(max: number)</code></td>
+<td>Checks if the string's length is not more than given number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@Matches(pattern: RegExp, modifiers?: string)</code></td>
+<td>Checks if string matches the pattern. Either matches('foo', /foo/i) or matches('foo', 'foo', 'i').</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsMilitaryTime()</code></td>
+<td>Checks if the string is a valid representation of military time in the format HH:MM.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsTimeZone()</code></td>
+<td>Checks if the string represents a valid IANA time-zone.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsHash(algorithm: string)</code></td>
+<td>Checks if the string is a hash The following types are supported:<code class="notranslate">md4</code>, <code class="notranslate">md5</code>, <code class="notranslate">sha1</code>, <code class="notranslate">sha256</code>, <code class="notranslate">sha384</code>, <code class="notranslate">sha512</code>, <code class="notranslate">ripemd128</code>, <code class="notranslate">ripemd160</code>, <code class="notranslate">tiger128</code>, <code class="notranslate">tiger160</code>, <code class="notranslate">tiger192</code>, <code class="notranslate">crc32</code>, <code class="notranslate">crc32b</code>.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsMimeType()</code></td>
+<td>Checks if the string matches to a valid <a href="https://en.wikipedia.org/wiki/Media_type" rel="nofollow">MIME type</a> format</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsSemVer()</code></td>
+<td>Checks if the string is a Semantic Versioning Specification (SemVer).</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISSN(options?: IsISSNOptions)</code></td>
+<td>Checks if the string is a ISSN.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsISRC()</code></td>
+<td>Checks if the string is a <a href="https://en.wikipedia.org/wiki/International_Standard_Recording_Code" rel="nofollow">ISRC</a>.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsRFC3339()</code></td>
+<td>Checks if the string is a valid <a href="https://tools.ietf.org/html/rfc3339" rel="nofollow">RFC 3339</a> date.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsStrongPassword(options?: IsStrongPasswordOptions)</code></td>
+<td>Checks if the string is a strong password.</td>
+</tr>
+<tr>
+<td><strong>Array validation decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@ArrayContains(values: any[])</code></td>
+<td>Checks if array contains all values from the given array of values.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@ArrayNotContains(values: any[])</code></td>
+<td>Checks if array does not contain any of the given values.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@ArrayNotEmpty()</code></td>
+<td>Checks if given array is not empty.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@ArrayMinSize(min: number)</code></td>
+<td>Checks if the array's length is greater than or equal to the specified number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@ArrayMaxSize(max: number)</code></td>
+<td>Checks if the array's length is less or equal to the specified number.</td>
+</tr>
+<tr>
+<td><code class="notranslate">@ArrayUnique(identifier?: (o) =&gt; any)</code></td>
+<td>Checks if all array's values are unique. Comparison for objects is reference-based. Optional function can be specified which return value will be used for the comparison.</td>
+</tr>
+<tr>
+<td><strong>Object validation decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@IsInstance(value: any)</code></td>
+<td>Checks if the property is an instance of the passed value.</td>
+</tr>
+<tr>
+<td><strong>Other decorators</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code class="notranslate">@Allow()</code></td>
+<td>Prevent stripping off the property when no other constraint is specified for it.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>Defining validation schema without decorators</h2>
+<p>Schema-based validation without decorators is no longer supported by <code class="notranslate">class-validator</code>. This feature was broken in version 0.12 and it will not be fixed. If you are interested in schema-based validation, you can find several such frameworks in <a href="https://github.com/colinhacks/zod#comparison">the zod readme's comparison section</a>.</p>
+<h2>Validating plain objects</h2>
+<p>Due to nature of the decorators, the validated object has to be instantiated using <code class="notranslate">new Class()</code> syntax. If you have your class defined using class-validator decorators and you want to validate plain JS object (literal object or returned by JSON.parse), you need to transform it to the class instance via using <a href="https://github.com/pleerock/class-transformer">class-transformer</a>).</p>
+<h2>Samples</h2>
+<p>Take a look on samples in <a href="https://github.com/pleerock/class-validator/tree/master/sample">./sample</a> for more examples of<br>
+usages.</p>
+<h2>Extensions</h2>
+<p>There are several extensions that simplify class-validator integration with other modules or add additional validations:</p>
+<ul>
+<li><a href="https://github.com/19majkel94/class-transformer-validator">class-validator integration</a> with <a href="https://github.com/pleerock/class-transformer">class-transformer</a></li>
+<li><a href="https://github.com/yantrab/class-validator-rule">class-validator-rule</a></li>
+<li><a href="https://github.com/EndyKaufman/ngx-dynamic-form-builder">ngx-dynamic-form-builder</a></li>
+<li><a href="https://github.com/abarghoud/ngx-reactive-form-class-validator">abarghoud/ngx-reactive-form-class-validator</a></li>
+<li><a href="https://github.com/pigulla/class-validator-extended">class-validator-extended</a></li>
+</ul>
+<h2>Release notes</h2>
+<p>See information about breaking changes and release notes <a href="CHANGELOG.md">here</a>.</p>
+<h2>Contributing</h2>
+<p>For information about how to contribute to this project, see <a href="https://github.com/typestack/.github/blob/master/CONTRIBUTING.md">TypeStack's general contribution guide</a>.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/class-validator">View on GitHub</a></footer>
+</main></body></html>
