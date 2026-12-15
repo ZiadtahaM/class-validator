@@ -63,7 +63,9 @@ export class MetadataStorage {
   groupByPropertyName(metadata: ValidationMetadata[]): { [propertyName: string]: ValidationMetadata[] } {
     const grouped: { [propertyName: string]: ValidationMetadata[] } = {};
     metadata.forEach(metadata => {
-      if (!grouped[metadata.propertyName]) grouped[metadata.propertyName] = [];
+      if (!Object.prototype.hasOwnProperty.call(grouped, metadata.propertyName)) {
+        grouped[metadata.propertyName] = [];
+      }
       grouped[metadata.propertyName].push(metadata);
     });
     return grouped;

@@ -72,4 +72,36 @@ describe('whitelist validation', () => {
       expect(() => errors[0].toString()).not.toThrow();
     });
   });
+
+  it('should flag a non-whitelisted property whose name exists on Object.prototype', () => {
+    class MyClass {
+      @IsDefined()
+      title: string;
+    }
+
+    const model: any = new MyClass();
+    model.title = 'hello';
+    model.hasOwnProperty = 'not a real property';
+
+    return validator.validate(model, { whitelist: true, forbidNonWhitelisted: true }).then(errors => {
+      const flagged = errors.find(error => error.property === 'hasOwnProperty');
+      expect(flagged).toBeDefined();
+      expect(flagged.constraints).toEqual({ [ValidationTypes.WHITELIST]: 'property hasOwnProperty should not exist' });
+    });
+  });
+
+  it('should validate a decorated property whose name exists on Object.prototype', () => {
+    class MyClass {
+      @IsDefined()
+      toString: any;
+    }
+
+    const model: any = new MyClass();
+    model.toString = 'hello';
+
+    return validator.validate(model, { whitelist: true }).then(errors => {
+      expect(errors.length).toEqual(0);
+      expect(model.toString).toEqual('hello');
+    });
+  });
 });

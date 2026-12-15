@@ -125,7 +125,10 @@ export class ValidationExecutor {
 
     Object.keys(object).forEach(propertyName => {
       // does this property have no metadata?
-      if (!groupedMetadatas[propertyName] || groupedMetadatas[propertyName].length === 0)
+      if (
+        !Object.prototype.hasOwnProperty.call(groupedMetadatas, propertyName) ||
+        groupedMetadatas[propertyName].length === 0
+      )
         notAllowedProperties.push(propertyName);
     });
 
