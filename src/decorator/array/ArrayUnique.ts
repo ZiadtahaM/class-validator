@@ -15,8 +15,10 @@ export function arrayUnique(array: unknown[], identifier?: ArrayUniqueIdentifier
     array = array.map(o => (o != null ? identifier(o) : o));
   }
 
-  const uniqueItems = array.filter((a, b, c) => c.indexOf(a) === b);
-  return array.length === uniqueItems.length;
+  // A Set compares with SameValueZero, so a single NaN counts as one value
+  // (indexOf uses strict equality, which never matches NaN) and the check is
+  // linear rather than quadratic for large arrays.
+  return new Set(array).size === array.length;
 }
 
 /**
